@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ClothesNearby — Prototype</title>
+  <meta name="theme-color" content="#0369a1"/>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-grid">
+      <div class="brand">
+        <img src="assets/logo.svg" alt="logo" class="logo-img" />
+        <span class="brand-title">ClothesNearby</span>
+      </div>
+      <nav class="main-nav" id="main-nav">
+        <a href="#/" class="nav-link" data-route>Home</a>
+        <a href="#/search" class="nav-link" data-route>Search</a>
+        <a href="#/sell" class="nav-link nav-sell hidden" id="nav-sell" data-route>Sell</a>
+        <a href="#/about" class="nav-link" data-route>About</a>
+      </nav>
+      <div class="header-actions">
+        <button id="btn-signin" class="btn btn-outline">Sign in</button>
+        <button id="btn-signup" class="btn btn-primary">Sign up</button>
+      </div>
+    </div>
+  </header>
+  <main id="app" class="container">
+    <section id="view-home" class="view active">
+      <div class="hero card">
+        <div class="hero-left">
+          <h1>Discover clothing from nearby retail stores</h1>
+          <p class="lead">A privacy-first demo — all data stored locally in your browser.</p>
+          <div class="cta-row">
+            <a href="#/search" class="btn btn-primary">Start searching</a>
+            <button id="open-sell" class="btn btn-outline">Seller dashboard</button>
+          </div>
+        </div>
+        <div class="hero-right">
+          <img src="assets/placeholder.svg" alt="hero" class="hero-illustration" />
+        </div>
+      </div>
+      <section id="recommended" class="card hidden">
+        <h3>Recommended Near You</h3>
+        <div id="recommended-grid" class="grid-results cards-row"></div>
+      </section>
+    </section>
+    <section id="view-search" class="view">
+      <div class="card search-panel">
+        <div class="row spaced">
+          <div>
+            <h2>Search clothing</h2>
+            <p class="muted">Results show nearby sellers first when you allow location access.</p>
+          </div>
+          <div class="row">
+            <input id="search-input" placeholder="Search (e.g. hoodie, tshirt)" />
+            <button id="btn-search" class="btn btn-primary">Search</button>
+            <button id="btn-use-location" class="btn btn-ghost" title="Use my location">Use my location</button>
+          </div>
+        </div>
+        <div id="search-results" class="cards-row grid-results"></div>
+      </div>
+    </section>
+    <section id="view-sell" class="view">
+      <div class="card" id="sell-card">
+        <h2>Seller dashboard</h2>
+        <p class="muted">Only sellers may list items. Create a seller account to unlock seller features.</p>
+        <div id="seller-area" class="seller-area">
+          <div id="seller-not-logged" class="center-card">
+            <div class="card small">
+              <h3>Create a seller account</h3>
+              <p class="muted">You need to create a seller account to add an item or view your listings.</p>
+              <div class="row" style="justify-content:center;margin-top:10px;">
+                <button id="create-seller-account" class="btn btn-primary">Create Seller Account</button>
+              </div>
+            </div>
+          </div>
+          <div id="seller-controls" class="hidden">
+            <div id="seller-welcome" class="muted" style="font-weight:700;margin-bottom:8px;"></div>
+            <div class="row" style="margin-bottom:12px">
+              <button id="seller-add-item" class="btn btn-primary">Add Item</button>
+              <button id="seller-set-location" class="btn btn-outline">Set/Update Store Location</button>
+              <button id="seller-logout" class="btn btn-ghost">Log out</button>
+            </div>
+            <div class="card">
+              <h4>Your listings</h4>
+              <div id="seller-items" class="cards-row"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="view-about" class="view">
+      <div class="card">
+        <h2>About this demo</h2>
+        <p>This is a local, privacy-friendly prototype built for prototyping. It demonstrates user roles, location-based search, and local persistence via IndexedDB.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-grid card small">
+      <div>Local demo — no servers • All data stored in your browser</div>
+      <div class="row spaced">
+        <div class="muted">Developer controls</div>
+        <div class="row">
+          <button id="seed-demo" class="btn btn-ghost">Seed demo</button>
+          <button id="export-json" class="btn">Export</button>
+          <button id="import-json" class="btn btn-ghost">Import</button>
+          <button id="reset-all" class="btn btn-danger">Reset</button>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <div id="modal-backdrop" class="modal-backdrop" tabindex="-1"></div>
+  <div id="modal-auth" class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal-card" role="document">
+      <button class="modal-close" id="auth-close" aria-label="Close">×</button>
+      <div id="screen-role" class="auth-screen">
+        <h3 id="auth-title">Sign up</h3>
+        <p class="muted">Choose account type:</p>
+        <div class="row">
+          <button id="role-buyer" class="btn btn-outline">Buyer</button>
+          <button id="role-seller" class="btn btn-outline">Seller</button>
+        </div>
+        <div class="row" style="margin-top:12px">
+          <button id="role-back-to-signin" class="btn btn-ghost">Switch to Sign In</button>
+        </div>
+      </div>
+      <div id="screen-signup-seller" class="auth-screen hidden">
+        <h3>Sign up — Seller</h3>
+        <form id="signup-seller-form" class="form-compact">
+          <label class="muted">Full name</label>
+          <input id="seller-name" placeholder="Store owner name" />
+          <label class="muted">Email</label>
+          <input id="seller-email" placeholder="Email" type="email" />
+          <label class="muted">Password</label>
+          <input id="seller-password" placeholder="Password" type="password" />
+          <div class="row" style="margin-top:8px">
+            <button id="signup-seller-submit" class="btn btn-primary">Create seller account</button>
+            <button id="signup-seller-switch" class="btn btn-ghost" type="button">Switch to Sign In</button>
+          </div>
+        </form>
+      </div>
+      <div id="screen-signup-buyer" class="auth-screen hidden">
+        <h3>Sign up — Buyer</h3>
+        <form id="signup-buyer-form" class="form-compact">
+          <label class="muted">Full name</label>
+          <input id="buyer-name" placeholder="Full name" />
+          <label class="muted">Email</label>
+          <input id="buyer-email" placeholder="Email" type="email" />
+          <label class="muted">Password</label>
+          <input id="buyer-password" placeholder="Password" type="password" />
+          <div class="row" style="margin-top:8px">
+            <button id="signup-buyer-submit" class="btn btn-primary">Create buyer account</button>
+            <button id="signup-buyer-switch" class="btn btn-ghost" type="button">Switch to Sign In</button>
+          </div>
+        </form>
+      </div>
+      <div id="screen-signin" class="auth-screen hidden">
+        <h3>Sign in</h3>
+        <form id="signin-form" class="form-compact">
+          <label class="muted">Email or Username</label>
+          <input id="signin-identifier" placeholder="Email or username" type="text" required />
+          <label class="muted">Password</label>
+          <input id="signin-password" placeholder="Password" type="password" required />
+          <div class="row" style="margin-top:8px">
+            <button id="signin-submit" class="btn btn-primary">Sign in</button>
+            <button id="signin-switch" class="btn btn-ghost" type="button">Switch to Sign Up</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div id="modal-add-item" class="modal" role="dialog" aria-modal="true" aria-labelledby="add-title">
+    <div class="modal-card" role="document">
+      <button class="modal-close" id="add-close" aria-label="Close">×</button>
+      <h3 id="add-title">Add Item</h3>
+      <form id="item-form" class="form-compact">
+        <input id="item-name" placeholder="Item name (e.g. Hoodie)" required />
+        <input id="item-price" placeholder="Price (e.g. 29.99)" type="number" step="0.01" required />
+        <input id="item-image" type="file" accept="image/*" />
+        <div class="row" style="margin-top:10px">
+          <button id="add-item-submit" class="btn btn-primary">Add item</button>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div id="modal-map" class="modal" role="dialog" aria-modal="true">
+    <div class="modal-card" role="document" style="max-width:900px;">
+      <button class="modal-close" id="map-close" aria-label="Close">×</button>
+      <div id="map-preview" style="height:420px;border-radius:8px"></div>
+    </div>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="db.js"></script>
+  <script src="map.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

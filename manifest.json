@@ -1,0 +1,1 @@
+{"name": "ClothesNearby Prototype", "short_name": "ClothesNearby", "start_url": ".", "display": "standalone", "background_color": "#ffffff", "theme_color": "#0369a1", "icons": [{"src": "assets/logo.svg", "sizes": "120x120", "type": "image/svg+xml"}]}
